@@ -27,20 +27,25 @@ namespace Unity.Industry.Viewer.Multiplay
     {
         // Event handlers for multiplayer session events
         public static Action<ulong, GameObject> OnClientConnected;
-        public static Action<ulong> OnClientDisconnected;
+        public static event Action<ulong> OnClientDisconnected;
         public static Action InitializePresentationMode;
         public static Action RequestToJoinPresentation;
         public static Action<ulong> JoinPresentation;
         public static Action<ulong> EndPresentation;
-        public static Action<string> OnSessionJoinedFailed;
+        public static event Action<string> OnSessionJoinedFailed;
         public static Action<string, string, string, string> SearchNewLayout;
-        public static Action<AssetInfo> AskToJoinLayout;
+        public static event Action<AssetInfo> AskToJoinLayout;
         public static bool IsInStreaming;
         
         private string m_SessionName;// = "TestSession";
         [SerializeField, Range(2, 8)]
         private int m_MaxPlayers = 4;
-        
+
+        // Session join: per-attempt limit, how long to wait for the network to start, and attempts.
+        private const int k_JoinTimeoutSeconds = 60;
+        private const int k_NetworkStartTimeoutSeconds = 10;
+        private const int k_JoinAttempts = 2;
+
         private ISession m_CurrentSession;
         
         public Dictionary<ulong, GameObject> PlayerObjects => m_PlayerObjects;
@@ -190,7 +195,7 @@ namespace Unity.Industry.Viewer.Multiplay
 
             async Task SearchAsset()
             {
-                IAssetRepository m_AssetRepository = IdentityController.GuestMode? PlatformServices.ServiceAccountAssetRepository : PlatformServices.AssetRepository;
+                IAssetRepository m_AssetRepository = PlatformServices.ActiveAssetRepository;
                 ProjectDescriptor projectDescriptor =
                     new ProjectDescriptor(new OrganizationId(orgId), new ProjectId(projectId));
                 AssetDescriptor assetDescriptor = new AssetDescriptor(projectDescriptor, new AssetId(assetId),
@@ -264,12 +269,34 @@ namespace Unity.Industry.Viewer.Multiplay
                         return;
                     }
                 }
-                await MultiplayerService.Instance.CreateOrJoinSessionAsync(m_SessionName, options);
+
+                // A join can wait minutes when the service never assigns the session a server, and a
+                // session whose last player just left can be joined with no server behind it. Cap each
+                // attempt, check that the network started, and retry once before reporting a failure.
+                for (var attempt = 1; ; attempt++)
+                {
+                    try
+                    {
+                        MultiplayerService.Instance.SessionAdded -= InstanceOnSessionAdded;
+                        MultiplayerService.Instance.SessionAdded += InstanceOnSessionAdded;
+                        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(k_JoinTimeoutSeconds));
+                        var session = await MultiplayerService.Instance.CreateOrJoinSessionAsync(m_SessionName, options, timeout.Token);
+                        if (await WaitForNetworkStarted(session)) break;
+
+                        await LeaveWithoutRejoin(session);
+                        throw new TimeoutException("Joined the session, but its network did not start.");
+                    }
+                    catch (Exception e) when (attempt < k_JoinAttempts)
+                    {
+                        Debug.LogWarning($"Session join attempt {attempt} failed, retrying: {e.Message}");
+                    }
+                }
             }
             catch (Exception e)
             {
                 OnSessionJoinedFailed.Invoke(e.Message);
-                Debug.LogError("Failed to create or join session: " + e.Message);
+                Debug.LogError("Failed to create or join session: " + e.Message +
+                    (e.InnerException != null ? " (" + e.InnerException.Message + ")" : string.Empty));
             }
             
             return;
@@ -333,12 +360,25 @@ namespace Unity.Industry.Viewer.Multiplay
                     await Task.Yield();
                     elapsed += Time.deltaTime;
                 }
-                await m_CurrentSession.LeaveAsync();
+                // This leave is deliberate and rejoins below; keep OnSessionRemoved (meant for an
+                // unexpected removal) from starting a second, concurrent join for the old asset.
+                MultiplayerService.Instance.SessionRemoved -= OnSessionRemoved;
+                try
+                {
+                    await m_CurrentSession.LeaveAsync();
+                }
+                catch (Exception e)
+                {
+                    MultiplayerService.Instance.SessionRemoved -= InstanceOnSessionRemoved;
+                    MultiplayerService.Instance.SessionRemoved += OnSessionRemoved;
+                    Debug.LogError("Failed to leave session to switch asset: " + e.Message);
+                }
             }
             
             void InstanceOnSessionRemoved(ISession obj)
             {
                 MultiplayerService.Instance.SessionRemoved -= InstanceOnSessionRemoved;
+                MultiplayerService.Instance.SessionRemoved += OnSessionRemoved;
                 m_PlayerObjects.Clear();
                 m_CurrentSession = null;
                 m_SessionName = sessionName;
@@ -453,6 +493,38 @@ namespace Unity.Industry.Viewer.Multiplay
             if (eventData.EventType == ConnectionEvent.PeerDisconnected)
             {
                 OnClientDisconnected.Invoke(eventData.ClientId);
+            }
+        }
+
+        // True once the session's network has started, false if it hasn't within the time limit.
+        private static async Task<bool> WaitForNetworkStarted(ISession session)
+        {
+            var deadline = Time.realtimeSinceStartup + k_NetworkStartTimeoutSeconds;
+            while (session.Network.State != NetworkState.Started && Time.realtimeSinceStartup < deadline)
+            {
+                await Task.Yield();
+            }
+            return session.Network.State == NetworkState.Started;
+        }
+
+        // Leaves a session that joined without a network, so the join can be retried. OnSessionRemoved
+        // is meant for an unexpected removal and would start a second, concurrent join.
+        private async Task LeaveWithoutRejoin(ISession session)
+        {
+            MultiplayerService.Instance.SessionRemoved -= OnSessionRemoved;
+            try
+            {
+                await session.LeaveAsync();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Failed to leave session: " + e.Message);
+            }
+            finally
+            {
+                m_CurrentSession = null;
+                m_PlayerObjects?.Clear();
+                MultiplayerService.Instance.SessionRemoved += OnSessionRemoved;
             }
         }
 

@@ -17,6 +17,7 @@ using Unity.Cloud.Assets;
 using TextField = Unity.AppUI.UI.TextField;
 using Unity.Industry.Viewer.AppSettings;
 using Toggle = Unity.AppUI.UI.Toggle;
+using Avatar = Unity.AppUI.UI.Avatar;
 using UnityEngine.Rendering.Universal;
 
 namespace Unity.Industry.Viewer.Streaming

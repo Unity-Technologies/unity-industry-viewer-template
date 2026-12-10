@@ -20,10 +20,10 @@ namespace Unity.Industry.Viewer.Streaming
     public class OfflineModeAssetsController : MonoBehaviour
     {
         public static AssetProjectInfo? SelectedAssetProject;
-        public static Action<List<IOrganization>> AllOrganizationFound;
-        public static Action<IOrganization, List<AssetProjectInfo>> AssetProjectsLoaded;
-        public static Action<List<AssetInfo>> AssetsLoaded;
-        public static Action<AssetInfo> AssetSelected;
+        public static event Action<List<IOrganization>> AllOrganizationFound;
+        public static event Action<IOrganization, List<AssetProjectInfo>> AssetProjectsLoaded;
+        public static event Action<List<AssetInfo>> AssetsLoaded;
+        public static event Action<AssetInfo> AssetSelected;
         public static Action AssetDeselected;
         public static Action<AssetInfo> AssetOffloaded;
         public static Action<AssetProjectInfo?, Action<List<IAssetCollection>>> RequestAssetCollections;

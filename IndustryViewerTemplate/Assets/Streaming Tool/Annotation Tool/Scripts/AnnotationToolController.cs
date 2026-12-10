@@ -7,9 +7,6 @@ using Unity.Cloud.HighPrecision.Runtime;
 using Unity.Cloud.DataStreaming.Runtime;
 using Unity.Cloud.Common;
 using Unity.Industry.Viewer.Shared;
-#if VR_MODE
-using Unity.Industry.Viewer.VR;
-#endif
 
 namespace Unity.Industry.Viewer.Streaming.Annotation
 {
@@ -51,8 +48,8 @@ namespace Unity.Industry.Viewer.Streaming.Annotation
         public void SubscribeInteraction()
         {
             #if VR_MODE
-            VRInteractionController.SubscribeSingleActivate(this, OnVRControllerSingleActivated);
-            VRInteractionController.SubscribeControllerMoved(this, OnVRControllerMoved);
+            RayInteraction.SubscribeSingleActivate(this, OnVRControllerSingleActivated);
+            RayInteraction.SubscribeControllerMoved(this, OnVRControllerMoved);
             #else
             InteractionController.SubscribePointerMove(this, OnPointerMove);
             InteractionController.SubscribeTap(this, TapAction);
@@ -75,8 +72,8 @@ namespace Unity.Industry.Viewer.Streaming.Annotation
         public void UnsubscribeInteraction()
         {
             #if VR_MODE
-            VRInteractionController.UnsubscribeSingleActivate(this);
-            VRInteractionController.UnsubscribeControllerMoved(this);
+            RayInteraction.UnsubscribeSingleActivate(this);
+            RayInteraction.UnsubscribeControllerMoved(this);
             #else
             InteractionController.UnsubscribePointerMove(this);
             InteractionController.UnsubscribeTap(this);

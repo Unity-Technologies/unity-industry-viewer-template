@@ -24,9 +24,9 @@ namespace Unity.Industry.Viewer.Vivox
     public class VivoxController : MonoBehaviour
     {
         // Actions to notify when a channel is joined or left, and when participant audio energy changes
-        public static Action ChannelJoined;
-        public static Action ChannelLeft;
-        public static Action<double> ParticipantAudioEnergyChanged;
+        public static event Action ChannelJoined;
+        public static event Action ChannelLeft;
+        public static event Action<double> ParticipantAudioEnergyChanged;
         public bool IsInStreaming;
         private string m_SessionName;
 

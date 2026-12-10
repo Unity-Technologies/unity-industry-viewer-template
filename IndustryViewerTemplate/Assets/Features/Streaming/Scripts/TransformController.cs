@@ -18,7 +18,7 @@ namespace Unity.Industry.Viewer.Streaming
         // Events for model addition, removal, and transform changes
         public static Action<GameObject, ITransformValuesAccessor> ModelAdded;
         public static Action<StreamingModel> ModelRemoved;
-        public static Action<Transform> TransformChanged;
+        public static event Action<Transform> TransformChanged;
         
         // Singleton instance of the TransformController
         public static TransformController Instance { get; private set; }

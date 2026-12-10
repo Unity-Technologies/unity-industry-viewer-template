@@ -9,7 +9,7 @@ namespace Unity.Industry.Viewer.Streaming
     [DefaultExecutionOrder(100)]
     public class StreamToolSubmenuController : MonoBehaviour
     {
-        public static Action<StreamingToolAsset[]> InitializeTools;
+        public static event Action<StreamingToolAsset[]> InitializeTools;
         
         public StreamingToolAsset[] SubmenuToolAssets => submenuToolAssets;
         

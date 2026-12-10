@@ -2,6 +2,14 @@
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
 #
+
+# Per-developer fixture for Tools > Internal > Run Cloud SDK Smoke Test.
+# Holds the maintainer's own Unity Cloud organization/project/asset identifiers, which are
+# environment-specific -- the same class of value that is scrubbed from
+# ProjectSettings.asset on mirror. The .cs that defines it IS committed; this instance is not.
+/[Aa]ssets/internal/Editor/CloudSmokeFixture.asset
+/[Aa]ssets/internal/Editor/CloudSmokeFixture.asset.meta
+
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/

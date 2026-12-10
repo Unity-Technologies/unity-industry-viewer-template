@@ -14,6 +14,15 @@ namespace Unity.Industry.Viewer.Streaming
     {
         public Action OnAssetPlaceOnSurfaceComplete;
 
+        /// True once the user has confirmed where the model sits on the AR surface.
+        public abstract bool IsPositionConfirmed { get; }
+
+        /// Raised when any AR placement option enters the confirmed-position state, so features can
+        /// react without referencing the mobile-AR or VR passthrough assemblies.
+        public static event Action PositionConfirmed;
+
+        protected static void RaisePositionConfirmed() => PositionConfirmed?.Invoke();
+
         protected Vector3 m_OriginalPosition;
         protected Quaternion m_OriginalRotation;
 

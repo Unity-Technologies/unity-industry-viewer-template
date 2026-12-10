@@ -52,7 +52,7 @@ MonoBehaviour:
   m_AutomaticLoading: 0
   m_AutomaticRunning: 0
   m_Loaders:
-  - {fileID: 11400000, guid: 1f4159d63dd174ea98a31475fcae3242, type: 2}
+  - {fileID: 11400000, guid: 67a0fc52025764b21b63348faa63402e, type: 2}
 --- !u!114 &-7822911634567533144
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -218,7 +218,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: iPhone Settings
   m_EditorClassIdentifier: 
-  m_LoaderManagerInstance: {fileID: -5185738939175500843}
+  m_Manager: {fileID: -5185738939175500843}
   m_InitManagerOnStart: 0
 --- !u!114 &-2453363487726711582
 MonoBehaviour:
@@ -296,13 +296,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d2dc886499c26824283350fa532d087d, type: 3}
   m_Name: XRGeneralSettingsPerBuildTarget
   m_EditorClassIdentifier: 
-  Keys: 0100000007000000040000000d00000024000000
-  Values:
-  - {fileID: 1285606991186074092}
-  - {fileID: 6867549396767309537}
-  - {fileID: -2501332081712376820}
-  - {fileID: 86630470808144399}
-  - {fileID: 509502420268767660}
+  Keys: 
+  Values: []
+  m_SettingsPerBuildTarget:
+  - buildTarget: 1
+    settings: {fileID: 1285606991186074092}
+  - buildTarget: 7
+    settings: {fileID: 6867549396767309537}
+  - buildTarget: 4
+    settings: {fileID: -2501332081712376820}
+  - buildTarget: 13
+    settings: {fileID: 86630470808144399}
+  - buildTarget: 36
+    settings: {fileID: 509502420268767660}
 --- !u!114 &86630470808144399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -315,7 +321,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: WebGL Settings
   m_EditorClassIdentifier: 
-  m_LoaderManagerInstance: {fileID: -3482892271454011867}
+  m_Manager: {fileID: -3482892271454011867}
   m_InitManagerOnStart: 0
 --- !u!114 &509502420268767660
 MonoBehaviour:
@@ -329,7 +335,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: VisionOS Settings
   m_EditorClassIdentifier: 
-  m_LoaderManagerInstance: {fileID: -2437809809962427276}
+  m_Manager: {fileID: -2437809809962427276}
   m_InitManagerOnStart: 1
 --- !u!114 &894983006889929137
 MonoBehaviour:
@@ -355,7 +361,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: Standalone Settings
   m_EditorClassIdentifier: 
-  m_LoaderManagerInstance: {fileID: 1398914186051360087}
+  m_Manager: {fileID: 1398914186051360087}
   m_InitManagerOnStart: 0
 --- !u!114 &1348453018793804289
 MonoBehaviour:
@@ -459,7 +465,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: Android Settings
   m_EditorClassIdentifier: 
-  m_LoaderManagerInstance: {fileID: -7917577429758358584}
+  m_Manager: {fileID: -7917577429758358584}
   m_InitManagerOnStart: 0
 --- !u!114 &7909500831281626898
 MonoBehaviour:

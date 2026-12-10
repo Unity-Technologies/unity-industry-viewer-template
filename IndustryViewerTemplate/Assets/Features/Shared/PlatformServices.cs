@@ -91,6 +91,22 @@ namespace Unity.Industry.Viewer.Shared
         public static ServiceAccountAuthenticator ServiceAccountServiceAuthenticator {get; set;}
         public static IAssetRepository ServiceAccountAssetRepository { get; private set; }
         public static ServiceAccountCredentials ServiceAccountCredentials { get; private set; }
+
+        /// <summary>
+        /// True while the session runs as a guest on the service account rather than as a signed-in user.
+        /// Set by the Identity feature; exposed as <c>IdentityController.GuestMode</c>.
+        /// </summary>
+        public static bool GuestMode { get; set; }
+
+        /// <summary>
+        /// The asset repository for the current session: the service-account one in guest mode, otherwise the user's.
+        /// </summary>
+        public static IAssetRepository ActiveAssetRepository => GuestMode ? ServiceAccountAssetRepository : AssetRepository;
+
+        /// <summary>
+        /// The authenticated HTTP client for the current session: the service-account one in guest mode, otherwise the user's.
+        /// </summary>
+        public static IServiceHttpClient ActiveServiceHttpClient => GuestMode ? ServiceAccountServiceHttpClient : ServiceHttpClient;
         #endregion
 
         #region Deep Linking

@@ -7,6 +7,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
 using UnityEngine.XR;
 using UnityEngine.XR.Hands;
+using Unity.Industry.Viewer.Streaming;
 using InputDevice = UnityEngine.XR.InputDevice;
 
 namespace Unity.Industry.Viewer.VR
@@ -42,18 +43,6 @@ namespace Unity.Industry.Viewer.VR
         private const float k_PressReleaseThresholdForHands = 0.5f;
         private readonly WaitForSeconds k_WaitForDoubleClick = new WaitForSeconds(k_SingleClickDelay);
         
-        // Event for single activation
-        private static event Action<Ray, int> OnSingleActivatePressed;
-        private static event Action<Ray, bool, int> OnPressActivatePressed; 
-        private static event Action<Ray, int> OnDoubleActivatePressed;
-        private static event Action<Ray, int> OnControllerMoved;
-        
-        // Dictionary to store subscribers for single activation
-        private static readonly Dictionary<MonoBehaviour, Action<Ray, int>> SingleActivateSubscribers = new();
-        private static readonly Dictionary<MonoBehaviour, Action<Ray, int>> DoubleActivateSubscribers = new();
-        private static readonly Dictionary<MonoBehaviour, Action<Ray, int>> ControllerMovedSubscribers = new();
-        private static readonly Dictionary<MonoBehaviour, Action<Ray, bool, int>> PressActivateSubscribers = new();
-        
         public static VRInteractionController Instance;
 
         private NearFarInteractor mainLeftRayInteractor;
@@ -80,6 +69,7 @@ namespace Unity.Industry.Viewer.VR
         private void Awake()
         {
             Instance = this;
+            RayInteraction.SubscribersChanged += UpdateActionStates;
             m_InputModalityManager ??= FindFirstObjectByType<XRInputModalityManager>();
             m_InputModalityManager.motionControllerModeStarted.AddListener(UseMotionController);
             m_InputModalityManager.motionControllerModeEnded.AddListener(DeviceStopped);
@@ -163,7 +153,7 @@ namespace Unity.Industry.Viewer.VR
                 }
             }
             
-            if(ControllerMovedSubscribers.Count == 0 || m_ControlType == ControlType.None) return;
+            if(!RayInteraction.HasControllerMovedSubscribers || m_ControlType == ControlType.None) return;
             
             var leftRay = m_ControlType == ControlType.MotionControllers
                 ? leftControllerRayInteractor.transform
@@ -173,21 +163,18 @@ namespace Unity.Industry.Viewer.VR
                 ? rightControllerRayInteractor.transform
                 : m_RightPinchTransform;
             
-            OnControllerMoved?.Invoke(new Ray(leftRay.position, leftRay.forward), leftRay.gameObject.GetInstanceID());
+            RayInteraction.RaiseControllerMoved(new Ray(leftRay.position, leftRay.forward), leftRay.gameObject.InteractorId());
             
-            OnControllerMoved?.Invoke(new Ray(rightRay.position, rightRay.forward), rightRay.gameObject.GetInstanceID());
+            RayInteraction.RaiseControllerMoved(new Ray(rightRay.position, rightRay.forward), rightRay.gameObject.InteractorId());
         }
 
         // Unsubscribe from events and clear dictionaries when the script is destroyed.
         private void OnDestroy()
         {
+            RayInteraction.SubscribersChanged -= UpdateActionStates;
             Instance = null;
             
-            SingleActivateSubscribers.Clear();
-            DoubleActivateSubscribers.Clear();
-            OnSingleActivatePressed = null;
-            OnDoubleActivatePressed = null;
-            OnPressActivatePressed = null;
+            RayInteraction.ClearActivateSubscribers();
             
             m_InputModalityManager.motionControllerModeStarted.RemoveListener(UseMotionController);
             m_InputModalityManager.motionControllerModeEnded.RemoveListener(DeviceStopped);
@@ -261,7 +248,7 @@ namespace Unity.Industry.Viewer.VR
             Ray ray = new Ray(rayTransform.position, rayTransform.forward);
             mPressTime = Time.time;
             if(!SubscribedActionType.HasFlag(ActionType.PressActivate)) return;
-            OnPressActivatePressed?.Invoke(ray, b, rayTransform.gameObject.GetInstanceID());
+            RayInteraction.RaisePressActivate(ray, b, rayTransform.gameObject.InteractorId());
         }
 
         private void OnPressReleased(Handedness side, Transform rayTransform, ref bool b, ref bool mWaitingForDoubleClick,
@@ -270,7 +257,7 @@ namespace Unity.Industry.Viewer.VR
             b = false;
             Ray ray = new Ray(rayTransform.position, rayTransform.forward);
             var currentTime = Time.time;
-            var instanceId = rayTransform.gameObject.GetInstanceID();
+            var instanceId = rayTransform.gameObject.InteractorId();
             if (currentTime - mPressTime < k_TapTimeThreshold)
             {
                 if (mWaitingForDoubleClick && (currentTime - mLastClickTime) < k_DoubleClickThreshold)
@@ -278,7 +265,7 @@ namespace Unity.Industry.Viewer.VR
                     // Double click detected
                     mWaitingForDoubleClick = false;
                     if(!SubscribedActionType.HasFlag(ActionType.DoubleActivate)) return;
-                    OnDoubleActivatePressed?.Invoke(ray, instanceId);
+                    RayInteraction.RaiseDoubleActivate(ray, instanceId);
                 }
                 else
                 {
@@ -290,7 +277,7 @@ namespace Unity.Industry.Viewer.VR
             }
             // Always handle press release
             if(!SubscribedActionType.HasFlag(ActionType.PressActivate)) return;
-            OnPressActivatePressed?.Invoke(ray, b, instanceId);
+            RayInteraction.RaisePressActivate(ray, b, instanceId);
         }
 
         private System.Collections.IEnumerator WaitForDoubleClick(Handedness side)
@@ -305,7 +292,7 @@ namespace Unity.Industry.Viewer.VR
                 controllerTransform = side == Handedness.Left ? m_LeftPinchTransform : m_RightPinchTransform;
             }
             if(controllerTransform == null) yield break;
-            int instanceId = controllerTransform.gameObject.GetInstanceID();
+            int instanceId = controllerTransform.gameObject.InteractorId();
             bool performAction = false;
             switch (side)
             {
@@ -330,7 +317,7 @@ namespace Unity.Industry.Viewer.VR
             if (performAction && SubscribedActionType.HasFlag(ActionType.SingleActivate))
             {
                 Ray ray = new Ray(controllerTransform.position, controllerTransform.forward);
-                OnSingleActivatePressed?.Invoke(ray, instanceId);
+                RayInteraction.RaiseSingleActivate(ray, instanceId);
             }
         }
         
@@ -368,128 +355,34 @@ namespace Unity.Industry.Viewer.VR
             return ControlType.None;
         }
         
-        public static void SubscribeSingleActivate(MonoBehaviour subscriber, Action<Ray, int> action)
-        {
-            if (!SingleActivateSubscribers.TryAdd(subscriber, action)) return;
-            OnSingleActivatePressed += action;
-            UpdateActionStates();
-        }
-        
-        public static void UnsubscribeSingleActivate(MonoBehaviour subscriber)
-        {
-            if (!SingleActivateSubscribers.TryGetValue(subscriber, out var action)) return;
-            OnSingleActivatePressed -= action;
-            SingleActivateSubscribers.Remove(subscriber);
-            UpdateActionStates();
-        }
-        
-        public static void SubscribePressActivate(MonoBehaviour subscriber, Action<Ray, bool, int> action)
-        {
-            if (!PressActivateSubscribers.TryAdd(subscriber, action)) return;
-            OnPressActivatePressed += action;
-            UpdateActionStates();
-        }
-        
-        public static void UnsubscribePressActivate(MonoBehaviour subscriber)
-        {
-            if (!PressActivateSubscribers.TryGetValue(subscriber, out var action)) return;
-            OnPressActivatePressed -= action;
-            PressActivateSubscribers.Remove(subscriber);
-            UpdateActionStates();
-        }
-        
-        public static void SubscribeDoubleActivate(MonoBehaviour subscriber, Action<Ray, int> action)
-        {
-            if (!DoubleActivateSubscribers.TryAdd(subscriber, action)) return;
-            OnDoubleActivatePressed += action;
-            UpdateActionStates();
-        }
-        
-        public static void UnsubscribeDoubleActivate(MonoBehaviour unsubscriber)
-        {
-            if (!DoubleActivateSubscribers.TryGetValue(unsubscriber, out var action)) return;
-            OnDoubleActivatePressed -= action;
-            DoubleActivateSubscribers.Remove(unsubscriber);
-            UpdateActionStates();
-        }
-        
-        public static void SubscribeControllerMoved(MonoBehaviour subscriber, Action<Ray, int> action)
-        {
-            if (!ControllerMovedSubscribers.TryAdd(subscriber, action)) return;
-            OnControllerMoved += action;
-        }
-        
-        public static void UnsubscribeControllerMoved(MonoBehaviour unsubscriber)
-        {
-            if (!ControllerMovedSubscribers.TryGetValue(unsubscriber, out var action)) return;
-            OnControllerMoved -= action;
-            ControllerMovedSubscribers.Remove(unsubscriber);
-        }
+        // The subscriber registry lives in the Streaming assembly (RayInteraction) so that tools can
+        // take ray input without referencing VR. These forwarders keep existing VR callers unchanged.
+        public static void SubscribeSingleActivate(MonoBehaviour subscriber, Action<Ray, int> action) => RayInteraction.SubscribeSingleActivate(subscriber, action);
+        public static void UnsubscribeSingleActivate(MonoBehaviour subscriber) => RayInteraction.UnsubscribeSingleActivate(subscriber);
+        public static void SubscribePressActivate(MonoBehaviour subscriber, Action<Ray, bool, int> action) => RayInteraction.SubscribePressActivate(subscriber, action);
+        public static void UnsubscribePressActivate(MonoBehaviour subscriber) => RayInteraction.UnsubscribePressActivate(subscriber);
+        public static void SubscribeDoubleActivate(MonoBehaviour subscriber, Action<Ray, int> action) => RayInteraction.SubscribeDoubleActivate(subscriber, action);
+        public static void UnsubscribeDoubleActivate(MonoBehaviour subscriber) => RayInteraction.UnsubscribeDoubleActivate(subscriber);
+        public static void SubscribeControllerMoved(MonoBehaviour subscriber, Action<Ray, int> action) => RayInteraction.SubscribeControllerMoved(subscriber, action);
+        public static void UnsubscribeControllerMoved(MonoBehaviour subscriber) => RayInteraction.UnsubscribeControllerMoved(subscriber);
 
-        // Update the action states based on the number of subscribers.
+        // Update the action states based on which ray inputs have subscribers.
         private static void UpdateActionStates()
         {
-            switch (SingleActivateSubscribers.Count)
-            {
-                case > 0:
-                {
-                    if (!Instance.SubscribedActionType.HasFlag(ActionType.SingleActivate))
-                    {
-                        Instance.SubscribedActionType |= ActionType.SingleActivate;
-                    }
-                    break;
-                }
-                case 0:
-                {
-                    if (Instance.SubscribedActionType.HasFlag(ActionType.SingleActivate))
-                    {
-                        Instance.SubscribedActionType &= ~ActionType.SingleActivate;
-                    }
-                    break;
-                }
-            }
-            
-            switch (PressActivateSubscribers.Count)
-            {
-                case > 0:
-                {
-                    if (!Instance.SubscribedActionType.HasFlag(ActionType.PressActivate))
-                    {
-                        Instance.SubscribedActionType |= ActionType.PressActivate;
-                    }
-                    break;
-                }
-                case 0:
-                {
-                    if (Instance.SubscribedActionType.HasFlag(ActionType.PressActivate))
-                    {
-                        Instance.SubscribedActionType &= ~ActionType.PressActivate;
-                    }
-                    break;
-                }
-            }
-            
-            switch (DoubleActivateSubscribers.Count)
-            {
-                case > 0:
-                {
-                    if (!Instance.SubscribedActionType.HasFlag(ActionType.DoubleActivate))
-                    {
-                        Instance.SubscribedActionType |= ActionType.DoubleActivate;
-                    }
-
-                    break;
-                }
-                case 0:
-                {
-                    if (Instance.SubscribedActionType.HasFlag(ActionType.DoubleActivate))
-                    {
-                        Instance.SubscribedActionType &= ~ActionType.DoubleActivate;
-                    }
-
-                    break;
-                }
-            }
+            if (Instance == null) return;
+            ActionType type = 0;
+            if (RayInteraction.HasSingleActivateSubscribers) type |= ActionType.SingleActivate;
+            if (RayInteraction.HasPressActivateSubscribers) type |= ActionType.PressActivate;
+            if (RayInteraction.HasDoubleActivateSubscribers) type |= ActionType.DoubleActivate;
+            Instance.SubscribedActionType = type;
         }
+    }
+
+    static class InteractorIdExtensions
+    {
+        // The int that RayInteraction passes to subscribers to tell controllers apart. Subscribers only
+        // compare it for equality, so a per-object hash of the EntityId is enough (GetInstanceID is
+        // obsolete from Unity 6.5, and EntityId has no int conversion).
+        public static int InteractorId(this GameObject gameObject) => gameObject.GetEntityId().GetHashCode();
     }
 }

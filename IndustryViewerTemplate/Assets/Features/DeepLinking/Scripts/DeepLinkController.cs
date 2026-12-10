@@ -17,12 +17,12 @@ namespace Unity.Industry.Viewer.DeepLinking
     /// </summary>
     public class DeepLinkController : MonoBehaviour
     {
-        public static Action AccessErrorAction;
-        public static Action CreationErrorAction;
-        public static Action CreatedLinkAction;
-        public static Action NotSupportedAction;
-        public static Action ShowSelectionUIAction;
-        public static Action ShowOrganizationUIAction;
+        public static event Action AccessErrorAction;
+        public static event Action CreationErrorAction;
+        public static event Action CreatedLinkAction;
+        public static event Action NotSupportedAction;
+        public static event Action ShowSelectionUIAction;
+        public static event Action ShowOrganizationUIAction;
         
         public static Uri DeepLinkUri { get; private set; }
         public static DeepLinkInfo DeepLinkInfo { get; private set; }
@@ -239,9 +239,7 @@ namespace Unity.Industry.Viewer.DeepLinking
         {
             var assetDescriptor = GetAssetDescriptor(DeepLinkInfo.ResourceId);
 
-            var repository = IdentityController.GuestMode ?
-                PlatformServices.ServiceAccountAssetRepository :
-                PlatformServices.AssetRepository;
+            var repository = PlatformServices.ActiveAssetRepository;
 
             // Fetch the asset project
             try

@@ -19,7 +19,7 @@ namespace Unity.Industry.Viewer.Streaming
         public static Action<Vector3, Quaternion> PlayerTranslateTo;
         public static Action<Vector3, Quaternion> FocusToSavedView;
         public static Action<bool> PauseCameraControl;
-        public static Action<NavigationOption> OnNavigationOptionChanged;
+        public static event Action<NavigationOption> OnNavigationOptionChanged;
         public static Action<NavigationOption> ChangeToNewNavigationOption;
         public static Action<DoubleBounds> FocusToPoint;
         public static Action<GameObject> FollowPresenter;

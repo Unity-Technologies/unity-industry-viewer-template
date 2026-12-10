@@ -6,6 +6,10 @@ The Industry Viewer Template is designed for new and existing Unity users who wa
 * Ready-to-experience runtimes for 3D collaboration
 * An open-source, customizable Editor project
 
+## Requirements
+
+The Industry Viewer Template requires **Unity 6.7 LTS (6000.7.0f1) or newer**. For the other prerequisites, such as Unity Cloud access, refer to [Prerequisites](Documentation/prerequisites.md).
+
 ## Get started
 
 Refer to the following documentation for details on how to set up the template and get started with your project.
@@ -13,7 +17,7 @@ Refer to the following documentation for details on how to set up the template a
 | **Topic** | **Description** |
 | :---- | :---- |
 | [**Prerequisites**](Documentation/prerequisites.md) | Install the necessary prerequisites for the Industry Viewer Template. |
-| [**New in Industry Viewer Template 2.0**](Documentation/whats-new.md) | Learn about the new features and improvements in Industry Viewer Template 2.0. |
+| [**What's new in the Industry Viewer Template**](Documentation/whats-new.md) | Learn about the new features and improvements in Industry Viewer Template 2.5. |
 | [**Get started with the Industry Viewer Template**](Documentation/get-started/get-started.md) | Install the Industry Viewer Template in your Unity environment and understand the experience of the end user of the Industry Viewer Template. |
 |[**Asset preparation and management on Unity Cloud**](Documentation/prepare-your-assets.md)|Prepare your assets for use with the Industry Viewer Template.|
 |[**Unity Editor project settings and customization**](Documentation/project-settings-customization/ps-customization-editor.md)|Understand how to update and customize  the main components of the Industry Viewer Template.|

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Unity.Industry.Viewer.Shared;
-using Unity.Industry.Viewer.VR;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -82,7 +81,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
             m_ActiveInstanceIds.Remove(evt.pointerId);
             if (m_ActiveInstanceIds.Count == 0)
             {
-                VRInteractionController.UnsubscribePressActivate(this);
+                RayInteraction.UnsubscribePressActivate(this);
             }
 #endif
         }
@@ -100,7 +99,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
             m_ActiveInstanceIds.Remove(evt.pointerId);
             if (m_ActiveInstanceIds.Count == 0)
             {
-                VRInteractionController.UnsubscribePressActivate(this);
+                RayInteraction.UnsubscribePressActivate(this);
             }
 #endif
         }
@@ -115,7 +114,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
             m_ActiveInstanceIds.Add(evt.pointerId);
             if (m_ActiveInstanceIds.Count == 1)
             {
-                VRInteractionController.SubscribePressActivate(this, OnTriggerPress);
+                RayInteraction.SubscribePressActivate(this, OnTriggerPress);
             }
 #endif
         }
@@ -133,7 +132,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
                 selectedInstanceId = instanceId;
                 m_dragStartPosition = transform.position;
                 m_DraggablePadDistance = Vector3.Distance(ray.origin, transform.position);
-                VRInteractionController.SubscribeControllerMoved(this, OnControllerMoved);
+                RayInteraction.SubscribeControllerMoved(this, OnControllerMoved);
             }
             else
             {
@@ -141,7 +140,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
                 {
                     selectedInstanceId = null;
                     IsDragging = false;
-                    VRInteractionController.UnsubscribeControllerMoved(this);
+                    RayInteraction.UnsubscribeControllerMoved(this);
                     if (m_DraggablePad.ClassListContains(k_HoverClass))
                     {
                         m_DraggablePad?.RemoveFromClassList(k_HoverClass);

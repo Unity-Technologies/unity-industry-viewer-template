@@ -10,7 +10,7 @@ namespace Unity.Industry.Viewer.Streaming
 {
     public class StreamingModel : MonoBehaviour
     {
-        public static Action<StreamingModel> OnActivityStateChanged;
+        public static event Action<StreamingModel> OnActivityStateChanged;
         
         private IModelStream m_ModelStream;
         private IAsset m_Asset;

@@ -70,6 +70,17 @@ namespace Unity.Industry.Viewer.VR.Editor
             AssetDatabase.SaveAssets();
         }
 
+        // "Initialize XR on Startup" in Project Settings > XR Plug-in Management.
+        public static void SetInitializeOnStartup(BuildTarget buildTarget, bool enabled)
+        {
+            var xrSettings = XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(BuildPipeline.GetBuildTargetGroup(buildTarget));
+            if (xrSettings == null || xrSettings.InitManagerOnStart == enabled) return;
+
+            xrSettings.InitManagerOnStart = enabled;
+            EditorUtility.SetDirty(xrSettings);
+            AssetDatabase.SaveAssets();
+        }
+
         public static void EnableFeatureGroup(BuildTargetGroup buildTarget, string id)
         {
             var featureSets = OpenXRFeatureSetManager.FeatureSetsForBuildTarget(buildTarget);

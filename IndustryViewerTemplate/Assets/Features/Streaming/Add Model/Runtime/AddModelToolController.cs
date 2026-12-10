@@ -11,7 +11,7 @@ namespace Unity.Industry.Viewer.Streaming.AddModel
     // The script also includes VR-specific handling for interactions and model manipulation.
     public class AddModelToolController : MonoBehaviour
     {
-        public static Action<HashSet<AssetInfo>> OnSelectedAssetChanged;
+        public static event Action<HashSet<AssetInfo>> OnSelectedAssetChanged;
         
         // Events for tool lifecycle management
         private HashSet<AssetInfo> SelectedAssets

@@ -116,7 +116,7 @@ namespace Unity.Industry.Viewer.Assets
         public VisualTreeAsset OrganizationPopoverTemplate { get; private set; }
         private readonly VisualTreeAsset m_AssetItemTemplate;
 
-        public static Action<AssetInfo> AssetSelected;
+        public static event Action<AssetInfo> AssetSelected;
         public static AssetInfo? SelectedAsset
         {
             get => m_SelectedAsset;
@@ -131,7 +131,7 @@ namespace Unity.Industry.Viewer.Assets
         }
         private static AssetInfo? m_SelectedAsset;
 
-        public static Action<AssetProjectInfo?> AssetProjectSelected;
+        public static event Action<AssetProjectInfo?> AssetProjectSelected;
         public static AssetProjectInfo? AssetProjectInfo
         {
             get => m_AssetProjectInfo;
@@ -147,7 +147,7 @@ namespace Unity.Industry.Viewer.Assets
         }
         private static AssetProjectInfo? m_AssetProjectInfo;
 
-        public static Action<IAssetCollection> AssetCollectionSelected;
+        public static event Action<IAssetCollection> AssetCollectionSelected;
         public static IAssetCollection AssetCollection
         {
             get => m_AssetCollection;
@@ -162,7 +162,7 @@ namespace Unity.Industry.Viewer.Assets
         }
         private static IAssetCollection m_AssetCollection;
 
-        public static Action<IOrganization> OrganizationSelected;
+        public static event Action<IOrganization> OrganizationSelected;
         public static IOrganization Organization
         {
             get => m_Organization;
