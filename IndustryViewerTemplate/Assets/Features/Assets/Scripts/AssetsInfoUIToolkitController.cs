@@ -272,7 +272,7 @@ namespace Unity.Industry.Viewer.Assets
                     elapsed += Time.deltaTime;
                 }
                 if(!refresh) return;
-                IAssetRepository repository = IdentityController.GuestMode? PlatformServices.ServiceAccountAssetRepository : PlatformServices.AssetRepository;
+                IAssetRepository repository = PlatformServices.ActiveAssetRepository;
                 //Query asset make sure the status is updated
                 var assetProject = await repository.GetAssetProjectAsync(SharedUIManager.SelectedAsset.Value.Asset.Descriptor.ProjectDescriptor, CancellationToken.None);
                 var latestVersion = await assetProject.GetAssetWithLatestVersionAsync(SharedUIManager.SelectedAsset.Value.Asset.Descriptor.AssetId, CancellationToken.None);

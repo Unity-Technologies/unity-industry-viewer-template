@@ -7,15 +7,12 @@ using Unity.Cloud.HighPrecision.Runtime;
 using Unity.Cloud.DataStreaming.Runtime;
 using Newtonsoft.Json;
 using System.Collections.Generic;
-#if VR_MODE
-using Unity.Industry.Viewer.VR;
-#endif
 
 namespace Unity.Industry.Viewer.Streaming.Measurement
 {
     public class MeasurementToolController: StreamToolControllerBase
     {
-        public static Action UpdatedMeasurement;
+        public static event Action UpdatedMeasurement;
         public static Action<bool> ResetCurrentMeasurement;
         
         private static string BaseUri => Path.Combine(Application.persistentDataPath, "MeasurementTool");
@@ -62,7 +59,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
             if (subscribe)
             {
 #if VR_MODE
-                VRInteractionController.SubscribeSingleActivate(this, OnSingleTapTrigger);
+                RayInteraction.SubscribeSingleActivate(this, OnSingleTapTrigger);
 #else
                 InteractionController.SubscribeTap(this, OnTapAction);
 #endif
@@ -70,7 +67,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
             else
             {
 #if VR_MODE
-                VRInteractionController.UnsubscribeSingleActivate(this);
+                RayInteraction.UnsubscribeSingleActivate(this);
 #else
                 InteractionController.UnsubscribeTap(this);
 #endif

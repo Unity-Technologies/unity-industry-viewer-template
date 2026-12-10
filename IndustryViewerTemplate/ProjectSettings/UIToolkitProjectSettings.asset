@@ -12,4 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 15135, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EnableAdvancedText: 0
+  m_DefaultRuntimeTheme: {fileID: 0}
+  m_DefaultEditorTheme: {fileID: 0}
+  m_StyleSheetEditingPreviewDocument: {fileID: 0}
+  m_DefaultRuntimeCanvasTheme: 0
+  m_DefaultEditorCanvasTheme: 0
+  m_ConsistentAttributeOrderingWhenExporting: 0
+  m_EnableLegacyThemePriority: 0
+  m_ThemePriorityNoticeVersion: 1
+  m_EnableLowLevelDebugger: 0
+  m_EnableUIComponents: 0
+  m_EnableGridLayout: 0

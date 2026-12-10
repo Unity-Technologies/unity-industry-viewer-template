@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.Cloud.Assets;
@@ -8,6 +9,11 @@ namespace Unity.Industry.Viewer.Streaming
 {
     public class OfflineAssetProject : IAssetProject
     {
+        public Task EmptyTrashAsync(CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
         public ProjectDescriptor Descriptor { get; }
         [Obsolete]
         public string Name { get; set; }
@@ -38,5 +44,24 @@ namespace Unity.Industry.Viewer.Streaming
         public Task DeleteCollectionAsync(CollectionPath collectionPath, CancellationToken cancellationToken) => throw new System.NotImplementedException();
 
         public TransformationQueryBuilder QueryTransformations() => throw new System.NotImplementedException();
+        public Task<ITrashedAsset> GetTrashedAssetAsync(AssetId assetId, AssetVersion assetVersion, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public TrashedAssetQueryBuilder QueryTrashedAssets()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task RestoreTrashedAssetsAsync(IEnumerable<AssetId> assetIds, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task DeleteAssetsFromTrashAsync(IEnumerable<AssetId> assetIds, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

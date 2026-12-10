@@ -2,6 +2,7 @@
     "name": "Unity.Industry.Viewer.VR",
     "rootNamespace": "Unity.Industry.Viewer.VR",
     "references": [
+        "GUID:e475ee5cac30c4442a3627d12be6f316",
         "GUID:fe685ec1767f73d42b749ea8045bfe43",
         "GUID:2f101f87087d58f4ba92ca00188e763d",
         "GUID:7652355c4d73b47e78a66a1e0890152f",

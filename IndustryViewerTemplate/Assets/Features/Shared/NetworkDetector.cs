@@ -38,7 +38,7 @@ namespace Unity.Industry.Viewer.Shared
         
         private static bool _requestedOfflineMode = false;
         
-        public static Action<bool> OnNetworkStatusChanged;
+        public static event Action<bool> OnNetworkStatusChanged;
         // Guard against _instance being null (queried before Awake) or destroyed (teardown).
         // Treats "no detector" as offline, matching the pre-first-ping default (_isConnected == false).
         public static bool IsOffline => _instance == null || !_instance._isConnected;

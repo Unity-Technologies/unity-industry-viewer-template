@@ -543,9 +543,10 @@ namespace Unity.Industry.Viewer.DeepLinking
         {
             //Debug.Log($"Deep linking: SelectAssetInUI called for '{assetProject?.Name}\\{assetCollectionDescriptor?.Path}', link path is '{DeepLinkController.AssetProject?.Name}\\{DeepLinkController.AssetCollectionDescriptor?.Path}'.");
 
+            // Wait for the assets of the link's own project and collection. A link into a collection must not select the
+            // asset among the project's top-level assets: opening the collection afterwards closes the asset again.
             if (assetProject?.Descriptor != DeepLinkController.AssetProject?.Descriptor
-                && ((!DeepLinkController.AssetCollectionDescriptor.HasValue && !assetCollectionDescriptor.HasValue)
-                    || DeepLinkController.AssetCollectionDescriptor == assetCollectionDescriptor)) return; // wait for proper project and collection assets to be loaded
+                || assetCollectionDescriptor != DeepLinkController.AssetCollectionDescriptor) return;
 
             AssetsController.AllAssetsLoaded -= SelectAssetInUI;
 

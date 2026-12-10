@@ -33,10 +33,10 @@ namespace Unity.Industry.Viewer.Streaming
     {
         public static AssetInfo? StreamingAsset;
         public static bool PauseAddingModel;
-        public static Action FinishedAddingModel;
-        public static Action<bool> LoadingGLBModel;
+        public static event Action FinishedAddingModel;
+        public static event Action<bool> LoadingGLBModel;
         
-        public static Action<DoubleBounds, bool> BoundsUpdated;
+        public static event Action<DoubleBounds, bool> BoundsUpdated;
         public static Action RequestBoundsUpdate;
         public static Action<Camera> AddObserver;
         public static Action<AssetInfo, string, int?, string> AddStreamModel;
@@ -100,7 +100,7 @@ namespace Unity.Industry.Viewer.Streaming
         [SerializeField, Tooltip("Set the resource limits for the streaming model controller. If not set, no limits will be enforced.")]
         private ResourceLimitAsset m_ResourceLimitAsset;
 
-        IServiceHttpClient m_ServiceHttpClient => IdentityController.GuestMode? PlatformServices.ServiceAccountServiceHttpClient : PlatformServices.ServiceHttpClient;
+        IServiceHttpClient m_ServiceHttpClient => PlatformServices.ActiveServiceHttpClient;
         
         IServiceHostResolver m_ServiceHostResolver => PlatformServices.ServiceHostResolver;
         
@@ -696,8 +696,7 @@ namespace Unity.Industry.Viewer.Streaming
                         return;
                     }
 
-                    IAssetRepository assetRepository = IdentityController.GuestMode?
-                        PlatformServices.ServiceAccountAssetRepository : PlatformServices.AssetRepository;
+                    IAssetRepository assetRepository = PlatformServices.ActiveAssetRepository;
 
                     try
                     {

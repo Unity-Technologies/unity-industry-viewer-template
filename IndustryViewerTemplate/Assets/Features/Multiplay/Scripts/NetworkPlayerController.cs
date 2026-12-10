@@ -33,8 +33,8 @@ namespace Unity.Industry.Viewer.Multiplay
         private const string k_NameLabelName = "NameLabel";
         
         // Event handlers for player color and name changes
-        public static Action<ulong, Color> OnColorChanged;
-        public static Action<ulong, string> OnNameChanged;
+        public static event Action<ulong, Color> OnColorChanged;
+        public static event Action<ulong, string> OnNameChanged;
         
         // Network variables for player position, rotation, color, name, and presentation mode
         public NetworkVariable<float> EyeLevelInVR;
@@ -571,7 +571,9 @@ namespace Unity.Industry.Viewer.Multiplay
             }
             else
             {
-                if (Camera.main != null)
+                // TransformController lives in the streaming scene; a player that spawns while that
+                // scene is unloading (leaving right after joining) has no transform to follow.
+                if (Camera.main != null && TransformController.Instance != null)
                 {
                     var worldPosition = Camera.main.transform.position;
                     var localPosition = TransformController.Instance.transform.InverseTransformPoint(worldPosition);

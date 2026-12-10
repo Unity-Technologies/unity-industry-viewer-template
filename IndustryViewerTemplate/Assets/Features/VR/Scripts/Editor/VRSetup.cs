@@ -178,6 +178,9 @@ namespace Unity.Industry.Viewer.VR.Editor
             {
                 LoaderControl.EnableLoader(BuildTarget.Android, typeof(OpenXRLoader));
             }
+
+            // Headsets start XR on launch; XRInitializer then only applies the runtime settings.
+            LoaderControl.SetInitializeOnStartup(BuildTarget.Android, true);
         }
 
         private static string ReturnCurrentQualityName()
@@ -379,7 +382,10 @@ namespace Unity.Industry.Viewer.VR.Editor
         {
             LoaderControl.DisableLoader(BuildTarget.Android, typeof(OpenXRLoader));
         }
-            
+
+        // Phones start AR only when the user opens it (MobileARController).
+        LoaderControl.SetInitializeOnStartup(BuildTarget.Android, false);
+
 #endregion
             
 #region Remove VR Mode from Scripting Define Symbols

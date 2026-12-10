@@ -1,13 +1,6 @@
 using UnityEngine;
 using Unity.AppUI.UI;
 using System.Collections;
-#if !VR_MODE
-using Unity.Industry.Viewer.Navigation.MobileAR;
-using ARState = Unity.Industry.Viewer.Navigation.MobileAR.ARState;
-#else
-using Unity.Industry.Viewer.VR.CameraPassThrough;
-using ARState = Unity.Industry.Viewer.VR.CameraPassThrough.ARState;
-#endif
 using UnityEngine.UIElements;
 
 namespace Unity.Industry.Viewer.Streaming.CrossSection
@@ -38,41 +31,23 @@ namespace Unity.Industry.Viewer.Streaming.CrossSection
             {
                 yield return new WaitForEndOfFrame();
                 bool disableInCurrentState = false;
-#if !VR_MODE
-                var mobileAR = FindFirstObjectByType<MobileARController>(FindObjectsInactive.Exclude);
-                if (mobileAR != null)
+                // The mobile-AR controller (Streaming scene) or the VR passthrough controller
+                // (Streaming VR scene), whichever is active.
+                var arPlacement = FindFirstObjectByType<ARPlacementNavigationOption>(FindObjectsInactive.Exclude);
+                if (arPlacement != null)
                 {
-                    disableInCurrentState = mobileAR.CurrentARState != ARState.ConfirmPosition;
+                    disableInCurrentState = !arPlacement.IsPositionConfirmed;
                     if (disableInCurrentState)
                     {
-                        MobileARController.ARStateChange += ARStateChange;
+                        ARPlacementNavigationOption.PositionConfirmed += OnPositionConfirmed;
 
-                        void ARStateChange(ARState arState)
+                        void OnPositionConfirmed()
                         {
-                            if (arState != ARState.ConfirmPosition) return;
-                            MobileARController.ARStateChange -= ARStateChange;
+                            ARPlacementNavigationOption.PositionConfirmed -= OnPositionConfirmed;
                             ButtonStatus(true);
                         }
                     }
                 }
-#else
-                var passthroughAR = FindFirstObjectByType<CameraPassThroughController>(FindObjectsInactive.Exclude);
-                if (passthroughAR != null)
-                {
-                    disableInCurrentState = passthroughAR.State != ARState.ConfirmPosition;
-                    if (disableInCurrentState)
-                    {
-                        CameraPassThroughController.OnStateChange += ARStateChange;
-
-                        void ARStateChange(ARState arState)
-                        {
-                            if (arState != ARState.ConfirmPosition) return;
-                            CameraPassThroughController.OnStateChange -= ARStateChange;
-                            ButtonStatus(true);
-                        }
-                    }
-                }
-#endif
 
                 if (disableInCurrentState)
                 {

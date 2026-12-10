@@ -38,8 +38,7 @@ namespace Unity.Industry.Viewer.Streaming.Hierarchy
         
         private StreamingModelController m_StreamingModelController;
         
-        private IServiceHttpClient m_ServiceHttpClient => IdentityController.GuestMode? 
-            PlatformServices.ServiceAccountServiceHttpClient : PlatformServices.ServiceHttpClient;
+        private IServiceHttpClient m_ServiceHttpClient => PlatformServices.ActiveServiceHttpClient;
         
         private IServiceHostResolver m_ServiceHostResolver => PlatformServices.ServiceHostResolver;
         

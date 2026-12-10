@@ -14,9 +14,6 @@ using RuntimeGizmos;
 using Unity.Industry.Viewer.Shared;
 using UnityEngine.InputSystem;
 using TransformType = RuntimeGizmos.TransformType;
-#if VR_MODE
-using Unity.Industry.Viewer.VR;
-#endif
 #if ENABLE_MULTIPLAY
 using Unity.Industry.Viewer.Multiplay;
 #endif
@@ -30,21 +27,21 @@ namespace Unity.Industry.Viewer.Streaming.Hierarchy
     // The script provides user feedback through various events and updates the UI accordingly.
     public class HierarchyToolController: StreamToolControllerBase
     {
-        public static Action<int, List<List<InstanceData>>> TreeViewItemsUpdated;
+        public static event Action<int, List<List<InstanceData>>> TreeViewItemsUpdated;
         public static Action<int, InstanceData> QueryStarted;
-        public static Action QueryAbort;
+        public static event Action QueryAbort;
         public static Action<InstanceData, bool> InstanceVisibilityChanged;
         public static Action<InstanceData> InstanceSelectedFromPanel;
-        public static Action<ModelStreamId, MetadataInstance, Dictionary<InstanceId, List<InstanceData>>> InstanceSelectedOnModel;
+        public static event Action<ModelStreamId, MetadataInstance, Dictionary<InstanceId, List<InstanceData>>> InstanceSelectedOnModel;
         public static Action<InstanceData, bool> UpdateToggleUI;
         public static Action RequestTreeViewRefresh;
 
         // Full metadata for the currently-selected instance, consumed by the Hierarchy tool's Metadata tab.
-        public static Action<List<MetadataInstance>> MetadataForSelection;
+        public static event Action<List<MetadataInstance>> MetadataForSelection;
 
         // Fires when an instance is selected (model + instance id); persisted by HierarchyToolSceneListener
         // for restore-on-open. Formerly MetadataToolController.InstanceSelected.
-        public static Action<ModelStreamId, InstanceId> InstanceSelected;
+        public static event Action<ModelStreamId, InstanceId> InstanceSelected;
 
         public static event Action<bool> VisibilityReset;
 
@@ -674,8 +671,8 @@ namespace Unity.Industry.Viewer.Streaming.Hierarchy
             m_PointerClick.action.Enable();
             m_PointerMove.action.Enable();
 #else
-            VRInteractionController.SubscribeControllerMoved(this, OnVRControllerMoves);
-            VRInteractionController.SubscribePressActivate(this, OnVRControllerPress);
+            RayInteraction.SubscribeControllerMoved(this, OnVRControllerMoves);
+            RayInteraction.SubscribePressActivate(this, OnVRControllerPress);
 #endif
 #if ENABLE_MULTIPLAY
             SyncModelTransform.RuntimeTransformHandleCreated?.Invoke(true);
@@ -710,8 +707,8 @@ namespace Unity.Industry.Viewer.Streaming.Hierarchy
             m_PointerClick.action.Disable();
             m_PointerMove.action.Disable();
 #else
-            VRInteractionController.UnsubscribeControllerMoved(this);
-            VRInteractionController.UnsubscribePressActivate(this);
+            RayInteraction.UnsubscribeControllerMoved(this);
+            RayInteraction.UnsubscribePressActivate(this);
 #endif
         }
 
@@ -725,7 +722,7 @@ namespace Unity.Industry.Viewer.Streaming.Hierarchy
             IEnumerator WaitForSetup()
             {
                 yield return new WaitForSeconds(1);
-                VRInteractionController.SubscribeSingleActivate(this, OnSingleActivateInvoked);
+                RayInteraction.SubscribeSingleActivate(this, OnSingleActivateInvoked);
             }
             
             #else
@@ -738,7 +735,7 @@ namespace Unity.Industry.Viewer.Streaming.Hierarchy
             ToolClosed?.Invoke();
             DestroyTransformHandle();
             #if VR_MODE
-            VRInteractionController.UnsubscribeSingleActivate(this);
+            RayInteraction.UnsubscribeSingleActivate(this);
             #else
             InteractionController.UnsubscribeTap(this);
             #endif

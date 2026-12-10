@@ -14,9 +14,6 @@ using Unity.Cloud.DataStreaming.Runtime.AssetManager;
 using System.Linq;
 using RuntimeGizmos;
 using UnityEngine.InputSystem;
-#if VR_MODE
-using Unity.Industry.Viewer.VR;
-#endif
 
 namespace Unity.Industry.Viewer.Streaming.Interaction
 {
@@ -49,9 +46,9 @@ namespace Unity.Industry.Viewer.Streaming.Interaction
     
     public class InteractionToolController : StreamToolControllerBase
     {
-        public static Action<InstanceId?> InstanceSelected;
-        public static Action<GeoGameObjectDetails?> GeoGameObjectCreated;
-        public static Action OfflineAssetSelected;
+        public static event Action<InstanceId?> InstanceSelected;
+        public static event Action<GeoGameObjectDetails?> GeoGameObjectCreated;
+        public static event Action OfflineAssetSelected;
         
         private static readonly int m_CullId = Shader.PropertyToID("_Cull");
         
@@ -69,8 +66,7 @@ namespace Unity.Industry.Viewer.Streaming.Interaction
         private InstanceId? m_InstanceId;
         private StreamingModelController m_StreamingModelController;
         
-        private IServiceHttpClient m_ServiceHttpClient => IdentityController.GuestMode?
-            PlatformServices.ServiceAccountServiceHttpClient : PlatformServices.ServiceHttpClient;
+        private IServiceHttpClient m_ServiceHttpClient => PlatformServices.ActiveServiceHttpClient;
         
         private IServiceHostResolver m_ServiceHostResolver => PlatformServices.ServiceHostResolver;
 
@@ -101,7 +97,7 @@ namespace Unity.Industry.Viewer.Streaming.Interaction
             m_InstanceId = null;
             ClearReplacement();
 #if VR_MODE
-            VRInteractionController.UnsubscribeSingleActivate(this);
+            RayInteraction.UnsubscribeSingleActivate(this);
 #else
             InteractionController.UnsubscribeTap(this);
 #endif
@@ -194,8 +190,8 @@ namespace Unity.Industry.Viewer.Streaming.Interaction
             m_PointerClick.action.Disable();
             m_PointerMove.action.Disable();
 #else
-            VRInteractionController.UnsubscribeControllerMoved(this);
-            VRInteractionController.UnsubscribePressActivate(this);
+            RayInteraction.UnsubscribeControllerMoved(this);
+            RayInteraction.UnsubscribePressActivate(this);
 #endif
             m_TransformGizmo = null;
         }
@@ -327,8 +323,8 @@ namespace Unity.Industry.Viewer.Streaming.Interaction
             m_PointerClick.action.Enable();
             m_PointerMove.action.Enable();
 #else
-            VRInteractionController.SubscribeControllerMoved(this, OnVRControllerMoves);
-            VRInteractionController.SubscribePressActivate(this, OnVRControllerPress);
+            RayInteraction.SubscribeControllerMoved(this, OnVRControllerMoves);
+            RayInteraction.SubscribePressActivate(this, OnVRControllerPress);
 #endif
         }
         
@@ -452,7 +448,7 @@ namespace Unity.Industry.Viewer.Streaming.Interaction
         {
             ToolOpened?.Invoke();
 #if VR_MODE
-            VRInteractionController.SubscribeSingleActivate(this, OnSingleActivateActionInvoked);
+            RayInteraction.SubscribeSingleActivate(this, OnSingleActivateActionInvoked);
 #else
             InteractionController.SubscribeTap(this, OnSelectActionInvoked);
 #endif

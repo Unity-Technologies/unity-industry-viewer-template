@@ -3,9 +3,6 @@ using Unity.Cloud.HighPrecision.Runtime;
 using RuntimeGizmos;
 using System.Collections;
 using UnityEngine.InputSystem;
-#if VR_MODE
-using Unity.Industry.Viewer.VR;
-#endif
 
 namespace Unity.Industry.Viewer.Streaming.CrossSection
 {
@@ -191,8 +188,8 @@ namespace Unity.Industry.Viewer.Streaming.CrossSection
             m_PointerClick.action.Enable();
             m_PointerMove.action.Enable();
 #else
-            VRInteractionController.SubscribeControllerMoved(this, OnVRControllerMoves);
-            VRInteractionController.SubscribePressActivate(this, OnVRControllerPress);
+            RayInteraction.SubscribeControllerMoved(this, OnVRControllerMoves);
+            RayInteraction.SubscribePressActivate(this, OnVRControllerPress);
 #endif
         }
 
@@ -208,8 +205,8 @@ namespace Unity.Industry.Viewer.Streaming.CrossSection
             m_PointerClick.action.Disable();
             m_PointerMove.action.Disable();
 #else
-            VRInteractionController.UnsubscribeControllerMoved(this);
-            VRInteractionController.UnsubscribePressActivate(this);
+            RayInteraction.UnsubscribeControllerMoved(this);
+            RayInteraction.UnsubscribePressActivate(this);
 #endif
             m_TransformGizmo = null;
         }

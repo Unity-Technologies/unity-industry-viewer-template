@@ -30,7 +30,7 @@ namespace Unity.Industry.Viewer.Streaming
             Layout
         }
 
-        public static Action<string, int, int, Action<bool>> KeepExistingAssets;
+        public static event Action<string, int, int, Action<bool>> KeepExistingAssets;
         
         public Action<IAsset, float> DownloadProgress;
         private float Progress => m_TotalDownload == 0 ? 0f : Mathf.Min((float)m_TotalDownloaded / m_TotalDownload, 0.9f);
@@ -164,7 +164,7 @@ namespace Unity.Industry.Viewer.Streaming
                     requestMessage.RequestUri = path;
                     requestMessage.Method = HttpMethod.Get;
 
-                    var httpClient = IdentityController.GuestMode? PlatformServices.ServiceAccountServiceHttpClient : PlatformServices.ServiceHttpClient;
+                    var httpClient = PlatformServices.ActiveServiceHttpClient;
 
                     // ResponseHeadersRead returns as soon as the headers arrive instead of buffering the
                     // whole body in memory first, so large GLB chunks stream straight to disk.

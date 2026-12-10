@@ -32,7 +32,7 @@ namespace Unity.Industry.Viewer.AppSettings
     public class InAppSettings : MonoBehaviour
     {
         public static Action<VisualElement, VisualTreeAsset> SettingsPanelShow;
-        public static Action<VisualElement, VisualTreeAsset> SettingsPanelShown;
+        public static event Action<VisualElement, VisualTreeAsset> SettingsPanelShown;
         public static Action SettingsPanelDismissed;
         
         private const string k_SettingsButton = "SettingsButton";

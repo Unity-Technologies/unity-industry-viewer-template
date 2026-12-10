@@ -4,7 +4,7 @@ Use the following prerequisite information to ensure you have everything you nee
 
 ## Unity version
 
-The Industry Viewer Template requires Unity 6.0 or newer. 
+The Industry Viewer Template requires Unity 6.7 LTS (6000.7.0f1) or newer.
 
 
 ## Unity Cloud

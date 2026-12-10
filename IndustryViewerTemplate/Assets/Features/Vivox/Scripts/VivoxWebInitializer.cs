@@ -6,6 +6,7 @@ using Unity.Services.Core;
 using System.Threading.Tasks;
 using Unity.Industry.Viewer.Shared;
 using Unity.Cloud.Identity;
+using AuthenticationState = Unity.Cloud.Identity.AuthenticationState;
 
 namespace Unity.Industry.Viewer.Vivox
 {

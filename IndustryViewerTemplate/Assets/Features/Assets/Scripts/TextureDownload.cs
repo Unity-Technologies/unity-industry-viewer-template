@@ -167,7 +167,7 @@ namespace Unity.Industry.Viewer.Assets
                 {
                     //If Loading from the cloud
                     HttpRequestMessage requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
-                    var httpClient = IdentityController.GuestMode? PlatformServices.ServiceAccountServiceHttpClient : PlatformServices.ServiceHttpClient;
+                    var httpClient = PlatformServices.ActiveServiceHttpClient;
                     HttpResponseMessage responseMessage = await httpClient.SendAsync(requestMessage, cancellationToken);
                     responseMessage.EnsureSuccessStatusCode();
                     var bytes = await responseMessage.Content.ReadAsByteArrayAsync();

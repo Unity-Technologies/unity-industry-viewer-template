@@ -19,7 +19,11 @@ namespace Unity.Industry.Viewer.Identity
             public string Value;
         }
 
-        public static bool GuestMode;
+        public static bool GuestMode
+        {
+            get => PlatformServices.GuestMode;
+            set => PlatformServices.GuestMode = value;
+        }
         public static IUserInfo UserInfo => m_UserInfo;
         private static IUserInfo m_UserInfo;
         public static bool IsLoogedIn => m_UserInfo != null;

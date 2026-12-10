@@ -1,0 +1,20 @@
+{
+    "name": "Unity.Industry.Viewer.Streaming.Editor",
+    "rootNamespace": "Unity.Industry.Viewer.Streaming.Editor",
+    "references": [
+        "Unity.Industry.Viewer.Streaming",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

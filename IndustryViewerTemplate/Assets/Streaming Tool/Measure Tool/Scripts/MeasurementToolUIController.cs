@@ -13,9 +13,6 @@ using TextField = Unity.AppUI.UI.TextField;
 using System.Threading.Tasks;
 using System.Collections;
 using RaycastResult = Unity.Cloud.DataStreaming.Runtime.RaycastResult;
-#if VR_MODE
-using Unity.Industry.Viewer.VR;
-#endif
 
 namespace Unity.Industry.Viewer.Streaming.Measurement
 {
@@ -111,7 +108,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
         #endregion
         
 #if VR_MODE
-        private XRPanel.CustomXRPanel m_SaveXRPanel;
+        private Action m_DismissSaveXRPanel;
 #endif
 
         private void Start()
@@ -420,10 +417,8 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
             m_SaveModal.dismissed += SavePanelModalOnDismissed;
             m_SaveModal.Show();
 #else
-            m_SaveXRPanel = new XRPanel.CustomXRPanel(string.Empty);
-            XRPanel.Build(m_SaveXRPanel, savePanel).SetBackground(true).SetCloseButton(false).Build();
-            m_SaveXRPanel.Shown += OnSavePanelShown;
-            m_SaveXRPanel.Show();
+            m_DismissSaveXRPanel = MeasurementPanelHooks.ShowSavePanel?.Invoke(savePanel,
+                root => root.AddStyleSheetIfMissing(m_MeasurementSavePanelStyle));
 #endif
             return;
 
@@ -441,19 +436,13 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
                 modal.shown -= OnSavePanelShown;
                 m_PanelDocument.rootVisualElement.AddStyleSheetIfMissing(m_MeasurementSavePanelStyle);
             }
-#else
-            void OnSavePanelShown(XRPanel.CustomXRPanel panel)
-            {
-                panel.Shown -= OnSavePanelShown;
-                panel.UIDocument.rootVisualElement.AddStyleSheetIfMissing(m_MeasurementSavePanelStyle);
-            }
 #endif
             
             void SavePanelCancelButtonOnClicked()
             {
                 m_SaveModal?.Dismiss(DismissType.Cancel);
 #if VR_MODE
-                m_SaveXRPanel?.Dismiss();
+                m_DismissSaveXRPanel?.Invoke();
 #endif
             }
             
@@ -471,7 +460,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
         {
             m_SaveModal?.Dismiss(DismissType.Action);
 #if VR_MODE
-            m_SaveXRPanel?.Dismiss();
+            m_DismissSaveXRPanel?.Invoke();
 #endif
             DistributeCollection(newCollection);
         }
@@ -739,9 +728,7 @@ namespace Unity.Industry.Viewer.Streaming.Measurement
                     .SetStyle(NotificationStyle.Warning);
                 toast.Show();
 #else
-                var toast = XRToastPanel.Build(await m_InfiniteWarning.GetTitleLocalizedStringForAppUIAsync(), NotificationDuration.Long)
-                    .SetStyle(NotificationStyle.Warning);
-                toast.Show();
+                MeasurementPanelHooks.ShowWarningToast?.Invoke(await m_InfiniteWarning.GetTitleLocalizedStringForAppUIAsync());
 #endif
                 return;
             }

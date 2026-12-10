@@ -15,6 +15,15 @@ namespace Unity.Industry.Viewer.VR
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         IEnumerator Start()
         {
+            // With "Initialize XR on Startup" on (set for VR builds by BuildAutomation), XR is
+            // already running: only apply the runtime settings.
+            if (XRGeneralSettings.Instance.Manager.isInitializationComplete)
+            {
+                yield return null;
+                ApplyFoveatedRendering();
+                yield break;
+            }
+
             // Initialize the XR loader and wait until it's done
             yield return XRGeneralSettings.Instance.Manager.InitializeLoader();
 

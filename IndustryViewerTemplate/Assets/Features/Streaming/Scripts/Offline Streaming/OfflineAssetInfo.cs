@@ -203,7 +203,7 @@ namespace Unity.Industry.Viewer.Streaming
                     organizationName = assetsController.ServiceAccountOrganization.Name;
                 }
             }
-            var assetRepository = IdentityController.GuestMode? PlatformServices.ServiceAccountAssetRepository : PlatformServices.AssetRepository; 
+            var assetRepository = PlatformServices.ActiveAssetRepository; 
             
             IAssetProject assetProject =
                 await assetRepository.GetAssetProjectAsync(assetInfo.Asset.Descriptor.ProjectDescriptor,

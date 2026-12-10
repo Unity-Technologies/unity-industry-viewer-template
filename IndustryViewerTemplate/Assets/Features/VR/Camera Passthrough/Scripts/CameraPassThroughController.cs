@@ -58,6 +58,7 @@ namespace Unity.Industry.Viewer.VR.CameraPassThrough
         
         List<ARRaycastHit> m_RaycastHit;
         public ARState State => m_ARState;
+        public override bool IsPositionConfirmed => m_ARState == ARState.ConfirmPosition;
         private ARState m_ARState;
         private ARPlane m_SelectedPlane;
         
@@ -254,6 +255,7 @@ namespace Unity.Industry.Viewer.VR.CameraPassThrough
         private void OnARStateChanged(ARState newState)
         {
             m_ARState = newState;
+            if (newState == ARState.ConfirmPosition) RaisePositionConfirmed();
             switch (newState)
             {
                 case ARState.Placing:

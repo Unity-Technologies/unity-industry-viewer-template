@@ -30,7 +30,7 @@ namespace Unity.Industry.Viewer.Streaming.Environment
         [SerializeField]
         LocalizedString[] m_NavigationOptionsLeadsDisability = Array.Empty<LocalizedString>();
         
-        private static HashSet<int> m_EnvSceneRootObjectIDs;
+        private static HashSet<EntityId> m_EnvSceneRootObjectIDs;
 
         [SerializeField] private StreamingToolAsset m_ToolAsset;
         
@@ -220,8 +220,8 @@ namespace Unity.Industry.Viewer.Streaming.Environment
             // Move all Streaming objects from the Environment scene to the Streaming scene (it should be empty at this point)
             // To understand what to move we will register all Env scene objects on Env scene loaded
             var streamingScene = SceneManager.GetSceneByName(SceneUtility.GetStreamingSceneName());
-            using var objects = new NativeArray<int>(envScene.GetRootGameObjects()
-                .Select(go => go.GetInstanceID())
+            using var objects = new NativeArray<EntityId>(envScene.GetRootGameObjects()
+                .Select(go => go.GetEntityId())
                 .Where(id => !m_EnvSceneRootObjectIDs.Contains(id))
                 .ToArray(), Allocator.Temp);
             SceneManager.MoveGameObjectsToScene(objects, streamingScene);
@@ -261,7 +261,7 @@ namespace Unity.Industry.Viewer.Streaming.Environment
 
                     var listOfRootObjects = envScene.GetRootGameObjects();
                     
-                    m_EnvSceneRootObjectIDs = listOfRootObjects.Select(go => go.GetInstanceID()).ToHashSet();
+                    m_EnvSceneRootObjectIDs = listOfRootObjects.Select(go => go.GetEntityId()).ToHashSet();
 
                     //If not in the default streaming scene
                     // Resolve the environment layer once. Mathf.Log(value,2) is only valid for a
@@ -303,8 +303,8 @@ namespace Unity.Industry.Viewer.Streaming.Environment
                     // Move all objects from Streaming scene to the environment scene
                     // Leave Streaming scene inactive and empty to keep its rendering settings
                     var streamingScene = SceneManager.GetSceneByName(SceneUtility.GetStreamingSceneName());
-                    using var objects = new NativeArray<int>(streamingScene.GetRootGameObjects()
-                        .Select(go => go.GetInstanceID())
+                    using var objects = new NativeArray<EntityId>(streamingScene.GetRootGameObjects()
+                        .Select(go => go.GetEntityId())
                         .ToArray(), Allocator.Temp);
                     SceneManager.MoveGameObjectsToScene(objects, envScene);
 

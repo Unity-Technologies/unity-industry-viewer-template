@@ -1,2 +1,9 @@
 .DS_Store
 /.vs
+
+# Claude Code: per-developer permission grants. The skills under .claude/skills/
+# ARE committed and shared; this file is personal and must not be.
+**/.claude/settings.local.json
+# App UI's agent skills, if installed from the Package Manager's "AI Agent Skills" section.
+# They are copies of what ships in the package; each developer installs their own.
+**/.claude/skills/app-ui*/

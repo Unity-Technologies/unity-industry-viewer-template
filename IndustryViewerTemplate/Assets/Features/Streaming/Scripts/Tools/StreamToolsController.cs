@@ -12,7 +12,7 @@ namespace Unity.Industry.Viewer.Streaming
     public class StreamToolsController : MonoBehaviour
     {
         public static Action<StreamingToolAsset> ToolSelected;
-        public static Action<StreamingToolAsset[]> ToolInitializing;
+        public static event Action<StreamingToolAsset[]> ToolInitializing;
         public static Action<StreamingToolAsset, bool> ToolActiveChanged;
         public static Action<bool> DisableAllTools;
         
@@ -22,7 +22,7 @@ namespace Unity.Industry.Viewer.Streaming
         private StreamingToolAsset[] streamingToolAssets;
         
         private StreamToolSubmenuController m_CurrentSubmenuController;
-        private int m_subToolAssetInstanceId = -1;
+        private EntityId m_subToolAssetInstanceId = EntityId.None;
         
         private Guid m_toolPanelUpdateGuid = Guid.NewGuid();
         
@@ -62,7 +62,7 @@ namespace Unity.Industry.Viewer.Streaming
         {
             foreach (var tool in streamingToolAssets)
             {
-                if (!includeSubmenus && m_CurrentSubmenuController != null && tool.GetInstanceID() == m_subToolAssetInstanceId)
+                if (!includeSubmenus && m_CurrentSubmenuController != null && tool.GetEntityId() == m_subToolAssetInstanceId)
                 {
                     continue;
                 }
@@ -76,12 +76,12 @@ namespace Unity.Industry.Viewer.Streaming
             
             if (!m_currentActiveTool.HasValue) return;
             
-            if (m_currentActiveTool.Value.toolAsset.GetInstanceID() == m_subToolAssetInstanceId &&
+            if (m_currentActiveTool.Value.toolAsset.GetEntityId() == m_subToolAssetInstanceId &&
                 m_CurrentSubmenuController != null)
             {
                 Destroy(m_currentActiveTool.Value.toolInstance);
                 m_CurrentSubmenuController = null;
-                m_subToolAssetInstanceId = -1;
+                m_subToolAssetInstanceId = EntityId.None;
             }
             
             if(m_currentActiveTool.Value.toolInstance.TryGetComponent(out StreamToolControllerBase controller))
@@ -136,15 +136,15 @@ namespace Unity.Industry.Viewer.Streaming
                 var currentTool = m_currentActiveTool.Value.toolAsset;
                 ToolActiveChanged?.Invoke(m_currentActiveTool.Value.toolAsset, false);
                 if (m_CurrentSubmenuController == null || m_CurrentSubmenuController != null &&
-                    toolAsset.GetInstanceID() != m_subToolAssetInstanceId)
+                    toolAsset.GetEntityId() != m_subToolAssetInstanceId)
                 {
                     StreamToolsUIControllerBase.UpdateToolPanel?.Invoke(m_currentActiveTool.Value.toolAsset, null, false);
                 }
                 
-                if (currentTool.GetInstanceID() == m_subToolAssetInstanceId && toolAsset.GetInstanceID() != m_subToolAssetInstanceId)
+                if (currentTool.GetEntityId() == m_subToolAssetInstanceId && toolAsset.GetEntityId() != m_subToolAssetInstanceId)
                 {
                     m_CurrentSubmenuController = null;
-                    m_subToolAssetInstanceId = -1;
+                    m_subToolAssetInstanceId = EntityId.None;
                     StartCoroutine(WaitForUIUpdateAndSelectAgain());
                     if (currentTool != toolAsset)
                     {
@@ -164,7 +164,7 @@ namespace Unity.Industry.Viewer.Streaming
             SceneManager.MoveGameObjectToScene(toolInstance, gameObject.scene);
             if (toolInstance.TryGetComponent(out m_CurrentSubmenuController))
             {
-                m_subToolAssetInstanceId = toolAsset.GetInstanceID();
+                m_subToolAssetInstanceId = toolAsset.GetEntityId();
             }
             
             m_currentActiveTool = (toolAsset, toolInstance);
